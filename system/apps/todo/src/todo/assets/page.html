@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>To-do</title>
+    <!-- maximum-scale: as the workspace's own page does, so an iPhone does not zoom into a field (text stays at
+         the design system's 14px). interactive-widget: on Android the page shrinks to make room for the
+         on-screen keyboard, so nothing hides under it. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, interactive-widget=resizes-content"
+    />
+    <link rel="icon" href="data:," />
+    <!-- The design system's tokens (unedited from the spec), then this app's styles drawn from them. -->
+    <link rel="stylesheet" href="/assets/tokens.css" />
+    <link rel="stylesheet" href="/assets/app.css" />
+  </head>
+  <body>
+    <!-- The page's frame. Everything that changes (views, lists, tasks, the drawer) is drawn by app.js. -->
+    <aside id="side" aria-label="Views and lists">
+      <div class="brand"><img class="mark" src="/assets/icon.svg" alt="">To-do</div>
+      <nav id="views"></nav>
+      <div class="section">
+        <span>Lists</span>
+        <button class="bare" id="addlist" type="button" aria-label="New list" data-tip="New list" data-icon="plus"></button>
+      </div>
+      <nav class="lists" id="lists"></nav>
+      <div class="sidefoot">
+        <button class="bare nav" id="opensearch" type="button" data-icon="search">Search<kbd data-mod="K"></kbd></button>
+        <!-- The one filled button in the sidebar: ask your agent to change how this app works. -->
+        <button id="makeityours" type="button" data-variant="primary" data-icon="wand">Make it yours</button>
+      </div>
+    </aside>
+
+    <main>
+      <div class="top">
+        <div class="titlebar">
+          <button class="bare iconbtn menutoggle" id="menutoggle" type="button" aria-label="Show views and lists" data-icon="menu"></button>
+          <h1 id="title">Today</h1>
+          <span class="sub" id="subtitle"></span>
+          <span class="right" id="titleright"></span>
+        </div>
+        <div class="addrow" id="addrow">
+        <div class="quick" id="quick">
+          <div class="quick-row" data-icon="plus">
+            <input
+              id="quickin"
+              type="text"
+              autocomplete="off"
+              spellcheck="true"
+              aria-label="Add a task"
+              enterkeyhint="done"
+              placeholder="Add a task, e.g. Book dentist friday #personal"
+            />
+            <span class="hint">Enter to add</span>
+            <!-- Shown on touch screens once something is typed (app.css). -->
+            <button class="bare quick-go" id="quickgo" type="button" aria-label="Add task" data-icon="arrowup"></button>
+          </div>
+          <div class="pills" id="pills" aria-live="polite"></div>
+        </div>
+        <!-- The other way to get tasks in: your agent imports them from where they live now. -->
+        <button id="importbtn" type="button" data-icon="inbox">Import tasks</button>
+        </div>
+      </div>
+      <div class="scroller" id="scroller"><div class="content" id="content"></div></div>
+    </main>
+
+    <section class="drawer" id="drawer" aria-label="Task details"></section>
+
+    <div class="scrim" id="scrim"></div>
+    <div class="palette" id="palette" role="dialog" aria-label="Search and commands">
+      <div class="pal-head">
+        <input
+          id="palin"
+          type="text"
+          placeholder="Search tasks or type a command"
+          autocomplete="off"
+          enterkeyhint="go"
+          role="combobox"
+          aria-controls="pallist"
+          aria-expanded="true"
+        />
+        <!-- Shown on phones, where there is no Esc key (app.css). -->
+        <button class="pal-cancel" id="palcancel" type="button" data-variant="ghost">Cancel</button>
+      </div>
+      <div class="pal-list" id="pallist" role="listbox"></div>
+    </div>
+    <div class="keys" id="keys" role="dialog" aria-label="Keyboard shortcuts">
+      <h2>Keyboard shortcuts</h2>
+      <dl>
+        <dt>New task</dt>
+        <dd><kbd>N</kbd></dd>
+        <dt>Search and commands</dt>
+        <dd><kbd data-mod="K"></kbd> or <kbd>/</kbd></dd>
+        <dt>Move up and down</dt>
+        <dd><kbd>J</kbd> <kbd>K</kbd></dd>
+        <dt>Open task</dt>
+        <dd><kbd>Enter</kbd></dd>
+        <dt>Complete</dt>
+        <dd><kbd>X</kbd></dd>
+        <dt>Do it for me</dt>
+        <dd><kbd>D</kbd></dd>
+        <dt>Due today / tomorrow</dt>
+        <dd><kbd>T</kbd> <kbd>M</kbd></dd>
+        <dt>Move the task up or down</dt>
+        <dd><kbd>Alt</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dd>
+        <dt>Delete</dt>
+        <dd><kbd>⌫</kbd></dd>
+        <dt>Go to Today, Upcoming, All tasks, Agent, Done</dt>
+        <dd><kbd>1</kbd>–<kbd>5</kbd></dd>
+        <dt>Show this list</dt>
+        <dd><kbd>?</kbd></dd>
+        <dt>Close</dt>
+        <dd><kbd>Esc</kbd></dd>
+      </dl>
+    </div>
+    <div class="toast" id="toast" role="status">
+      <span id="toasttext"></span><button class="bare" id="toastundo" type="button">Undo</button>
+    </div>
+    <div class="note" id="note" role="alert"></div>
+
+    <!--SHELL-->
+    <script type="module" src="/assets/app.js"></script>
+  </body>
+</html>

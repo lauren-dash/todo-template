@@ -1,57 +1,50 @@
-# Your workspace
+<p align="center">
+  <img alt="To-do" src="template.svg" width="480">
+</p>
 
-This folder is your agent's home: everything it knows, everything it builds,
-and the machinery that keeps it running.
+# To-do
 
-## Creations
+<p align="center">
+  <a href="https://studio.imbue.com/open?git_url=https://github.com/lauren-dash/todo-template"><img alt="Open in Imbue Studio" height="64" src="https://img.shields.io/badge/Open%20in%20Imbue%20Studio-D8D1C0?style=for-the-badge"></a>
+</p>
 
-Broadly, in Imbue Studio you make "creations". These can be "code" (apps, skills, and
-the services behind them) or "data" (documents, images, notes).
+Didn't work? Create a Studio workspace and paste this to your agent:
+` /use-template https://github.com/lauren-dash/todo-template`
 
-Imbue Studio makes this easier by defining some conventions for the common things
-you'll want to make:
+## Why you care
 
-1. an "app" - something you can open as a tab and interact with
-2. a "skill" - teaches your agent how to do work you care about. A skill that
-   is automatically run on a schedule is called an "automation": a routine
-   (see `routines/` and the Routines app; the weekly Caretaker is the
-   built-in example)
-3. some "data" - documents, images, notes, or data created by your apps and
-   skills
-4. some "customizations" - changes to any of the above. Everything in Imbue Studio
-   can be modified by you!
+Most to-do lists only remind you of work. This one can hand a task straight to your Studio agent and show you how it is going, and it pulls in the to-dos scattered across your email, calendar and chat so they live in one place, each with a link back to where it came from.
 
-## What's here
+## How to use it
 
-- `apps/` - Everything you can open as a tab: the built-in apps (chat, the
-  terminal, Files, the browser, System Monitor) and the apps your agent builds for you. (A shortcut
-  to `system/apps/`.)
-- `skills/` - Everything your agent knows how to do: the built-in skills and
-  the ones it has learned for you. (A shortcut to `.agents/skills/`.)
-- `routines/` - Everything that runs on a schedule, one file each; the
-  Routines app shows them. (A shortcut to `system/routines/`.)
-- `data/` - Your workspace's data: documents and project folders, files
-  you've uploaded, your agent's memories, and each app's stored data.
-- `docs/` - Guides to this workspace: what it is, how it works, and a history
-  of where it came from.
-- `system/` - The machinery that runs the workspace: the apps themselves,
-  background services, scripts, and configuration. You can look around (every
-  folder has a README), and your agent maintains it for you.
+Open the **To-do** window on your desktop (it also works on a phone).
 
-A few housekeeping files live alongside them:
+- **Add a task** by typing a plain line: `Call the dentist friday`, `Water the plants every monday #personal`. Dates, repeats and lists are picked up as you type.
+- **Do it for me**: click the sparkle on a task (or press D). A short message lands in your chat, your agent does the task, and the task shows its status: working, needs you, done, or couldn't finish.
+- **Import tasks**: beside the add field. Pick Gmail, Google Calendar, Notion, Slack or somewhere else; your agent connects that account, shows what it found, and adds what you confirm, each with a link back.
+- **Make it yours**: at the foot of the sidebar. Pick an idea and a request to change the app drops into your chat.
+- **Views**: Today, Upcoming, All tasks, Agent, Done, and one per list. Drag tasks (or Alt+Up/Down) to reorder or move them between days and lists. Deleted tasks stay restorable for 30 days.
+- **Keyboard**: N new task, Cmd/Ctrl-K search, J/K move, X complete, ? for the rest.
 
-- `README.md` - This file.
-- `AGENTS.md` - The standing instructions your agent follows. `CLAUDE.md`
-  loads it and adds a few Claude-only notes.
-- `CHANGELOG.md` and `UNABRIDGED_CHANGELOG.md` - What each release of the
-  workspace changed, in summary and in full.
-- `pyproject.toml` and `uv.lock` - The Python project definition; the tooling
-  requires them at the top level.
+The first run fills in a few example tasks your agent can finish with nothing connected; "Clear examples" removes them.
 
-## Where things are kept safe
+Agents and scripts can use it too: the API is described at `/api/schema` (for example `POST /api/tasks` with `{"title": "Buy milk"}`).
 
-The workspace is a git repository: code and configuration changes are
-committed as your agent works. Everything under `data/` is deliberately kept
-out of git (it can be large, personal, or both) and is protected by the
-workspace's continuous encrypted backup instead, along with the rest of the
-workspace. See `docs/` for details.
+## Ideas for making it yours
+
+- Add a priority or an estimate to tasks and sort the Today view by it.
+- Have your agent run a morning routine that imports new to-dos from your inbox and calendar every day.
+- Add a weekly review view that shows what got done and what kept slipping.
+- Let Do it for me hand some lists (say, Errands) to your agent automatically.
+- Restyle it with your own colors and type.
+
+## What this is
+
+This repository is a published **Imbue Studio template**: a clean, bootable
+snapshot of what an agent built, ready to adapt into your own. It is NOT the
+generic workspace template -- it is this specific project.
+
+[`template.md`](template.md) is the full manifest -- what it is, how it
+works, what it needs to run, and what to adapt -- with the
+machine-readable half (recipe, requirements, and the environment it needs
+installed) in [`template.toml`](template.toml).

@@ -1,0 +1,2165 @@
+/* To-do, drawn on the Workspace design system (tokens.css, unedited from the spec).
+   Every colour, size, radius and shadow below is one of its tokens; to restyle the app, change tokens, not rules.
+   Sections: base, controls, floating surfaces, sidebar, main, task rows, drawer, palette and messages, and last
+   the three that adapt it: narrow windows, phones, touch screens. Hover effects sit in (hover: hover) so a
+   finger never leaves one stuck on. */
+
+/* ---------- Base ---------- */
+:root {
+  /* System fonts in place of the spec's ABC Diatype: SF Pro on a Mac; SF Mono only for keys and literal text. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --font-control: var(--font-sans);
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --sidebar-w: 240px;
+  --drawer-w: 420px;
+  --content-w: 900px;
+  /* List dots: step 8 of the spec's lightness ladder at fixed hues (the spec has no colours for labels). */
+  --list-green: oklch(0.6304 0.12 150);
+  --list-blue: oklch(0.6304 0.1 245);
+  --list-purple: oklch(0.6304 0.12 305);
+  --list-orange: oklch(0.6304 0.13 55);
+  --list-pink: oklch(0.6304 0.13 0);
+  --list-gray: var(--neutral-7);
+  --scrim: color-mix(in oklab, var(--neutral-12) 24%, transparent);
+  --t: var(--duration-base) var(--ease-out);
+}
+* {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--neutral-5) transparent;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+html {
+  /* A phone turned sideways keeps the text the size it was given. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  background: var(--surface-page);
+  color: var(--content);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: var(--weight-regular);
+  -webkit-font-smoothing: antialiased;
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  overflow: hidden;
+  /* On a phone: no grey flash on a tap, no page bounce or pull-to-refresh behind the list, no double-tap zoom. */
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+body.detail-open {
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--drawer-w);
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+svg {
+  flex: none;
+}
+a {
+  color: var(--accent-surface);
+  text-underline-offset: 2px;
+}
+/* Selected text: a neutral highlight (dark enough to show on a chosen row). Not a tint of the primary, which
+   is pink here and reads as an error. */
+::selection {
+  background: var(--neutral-5);
+  color: var(--content);
+}
+.icon {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Focus: 2px in border-selected. Bare things and filled buttons stand clear by 2px; rows take it inside. */
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: 2px;
+}
+.bare {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+.bare:focus-visible {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: 2px;
+  border-radius: var(--radius-lg);
+}
+.row:focus-visible,
+.nav:focus-visible,
+.menu-item:focus-visible,
+.cal-day:focus-visible {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: -2px;
+}
+kbd {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  --leading: var(--leading-tight);
+  padding: 1px 4px;
+  min-width: 18px;
+  text-align: center;
+  color: var(--content-faint);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xs);
+}
+.tiny {
+  font-size: 12px;
+  color: var(--content-secondary);
+}
+
+/* ---------- Controls ---------- */
+/* Button: 34 tall, sides 14, radius lg. Hover and pressed move along the colour's own line; a press nudges 1px. */
+button:not(.bare),
+a.btn {
+  height: var(--control-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 14px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  color: var(--content);
+  font-family: var(--font-control);
+  font-size: 13px;
+  font-weight: var(--weight-medium);
+  --leading: var(--leading-tight);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--t),
+    border-color var(--t),
+    color var(--t);
+}
+@media (hover: hover) {
+  button:not(.bare):hover,
+  a.btn:hover {
+    background: var(--_state-hover-neutral);
+  }
+}
+button:not(.bare):active,
+a.btn:active {
+  background: var(--_state-pressed-neutral);
+  translate: 0 1px;
+}
+button:not(.bare):focus-visible,
+a.btn:focus-visible {
+  outline-offset: -1px;
+}
+button:not(.bare):disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+  translate: none;
+}
+button:not(.bare) .icon,
+a.btn .icon {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+}
+[data-variant="primary"]:is(button, a.btn) {
+  background: var(--primary-surface);
+  border-color: transparent;
+  color: var(--primary-content);
+}
+@media (hover: hover) {
+  [data-variant="primary"]:is(button, a.btn):hover {
+    background: var(--_state-hover-primary);
+  }
+}
+[data-variant="primary"]:is(button, a.btn):active {
+  background: var(--_state-pressed-primary);
+}
+[data-variant="danger"]:is(button, a.btn) {
+  background: var(--danger-surface);
+  border-color: transparent;
+  color: var(--danger-content);
+}
+@media (hover: hover) {
+  [data-variant="danger"]:is(button, a.btn):hover {
+    background: var(--_state-hover-danger);
+  }
+}
+[data-variant="danger"]:is(button, a.btn):active {
+  background: var(--_state-pressed-danger);
+}
+[data-variant="ghost"]:is(button, a.btn) {
+  border-color: transparent;
+  background: transparent;
+}
+@media (hover: hover) {
+  [data-variant="ghost"]:is(button, a.btn):hover {
+    background: var(--_state-hover-neutral);
+  }
+}
+[data-variant]:is(button, a.btn):focus-visible {
+  outline-offset: 2px;
+}
+[data-size="small"]:is(button, a.btn) {
+  height: var(--control-sm);
+  padding: 0 12px;
+}
+/* Field: 34 tall, sides 12, radius lg; the edge darkens under the pointer, and focus turns it into the ring. */
+textarea,
+.field {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  --leading: var(--leading-reading);
+  color: var(--content);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: 6px 12px;
+  transition: border-color var(--t);
+}
+.field {
+  height: var(--control-md);
+  padding: 0 12px;
+  width: 100%;
+}
+@media (hover: hover) {
+  textarea:hover:not(:focus-visible),
+  .field:hover:not(:focus-visible) {
+    border-color: var(--border-strong);
+  }
+}
+textarea:focus-visible,
+.field:focus-visible {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+textarea::placeholder,
+.field::placeholder {
+  color: var(--content-faint);
+}
+textarea {
+  resize: none;
+  field-sizing: content;
+}
+/* Ghost icon button: 28, radius lg, 16px glyph. */
+.iconbtn {
+  display: grid;
+  place-items: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border-radius: var(--radius-lg);
+  color: var(--content);
+  transition:
+    background var(--t),
+    color var(--t);
+}
+@media (hover: hover) {
+  .iconbtn:hover {
+    background: var(--_state-hover-neutral);
+  }
+}
+.iconbtn:active {
+  background: var(--_state-pressed-neutral);
+}
+.iconbtn.danger {
+  color: var(--danger-surface);
+}
+@media (hover: hover) {
+  .iconbtn.danger:hover {
+    background: var(--danger-subtle-surface);
+    color: var(--danger-subtle-content);
+  }
+}
+/* The task checkbox: a circle, so it reads as a to-do and not a form box. Ticked, it takes the primary. */
+.check {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-raised);
+  display: grid;
+  place-items: center;
+  color: transparent;
+  transition:
+    background var(--t),
+    border-color var(--t),
+    color var(--t);
+}
+.check .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  stroke-width: 3;
+}
+@media (hover: hover) {
+  .check:hover {
+    border-color: var(--neutral-8);
+    color: var(--content-faint);
+  }
+}
+.row.done .check,
+.check.popping,
+.check.on {
+  background: var(--primary-surface);
+  border-color: var(--primary-surface);
+  color: var(--primary-content);
+}
+.check.popping {
+  animation: pop var(--duration-slow) var(--ease-emphasized);
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.8);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+/* Badge: 18 tall, radius sm, on its colour's subtle pair. Used for agent status and the quick-add pills. */
+.status,
+.pill,
+.attn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: var(--weight-regular);
+  --leading: var(--leading-tight);
+  white-space: nowrap;
+  background: var(--neutral-subtle-surface);
+  color: var(--neutral-subtle-content);
+}
+.status .icon,
+.pill .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+.status.working .spin {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
+.status.needs_you,
+.attn {
+  background: var(--warning-subtle-surface);
+  color: var(--warning-subtle-content);
+}
+.status.done {
+  background: var(--success-subtle-surface);
+  color: var(--success-subtle-content);
+}
+.status.failed {
+  background: var(--danger-subtle-surface);
+  color: var(--danger-subtle-content);
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin: 0 4px;
+  flex: none;
+}
+
+/* ---------- Floating surfaces: menu, dropdown, calendar, dialog, tooltip ---------- */
+.pop {
+  position: fixed;
+  z-index: var(--layer-popover);
+  background: var(--surface-overlay);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-overlay);
+  animation: popin var(--duration-slow) var(--ease-out);
+}
+@keyframes popin {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.menu {
+  padding: 4px 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 320px;
+  overflow: auto;
+  min-width: 200px;
+}
+/* The spec's section label row: the size of an option, told apart by weight and colour. */
+.menu-label {
+  height: var(--row);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-weight: var(--weight-medium);
+  --leading: var(--leading-tight);
+  color: var(--content-secondary);
+  cursor: default;
+  user-select: none;
+}
+/* The label that titles a whole menu: ruled off from the options by a line that stops at the text's edges. */
+.menu-heading {
+  margin: 0 12px 4px;
+  padding: 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--row);
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+  color: var(--content);
+  white-space: nowrap;
+}
+.menu-item:focus-visible {
+  background: var(--_state-hover-neutral);
+}
+@media (hover: hover) {
+  .menu-item:hover {
+    background: var(--_state-hover-neutral);
+  }
+}
+.menu-item:active {
+  background: var(--_state-pressed-neutral);
+}
+.menu-item > .icon:last-child {
+  margin-left: auto;
+  padding-left: 8px;
+  box-sizing: content-box;
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+.select-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: var(--control-md);
+  padding: 0 12px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  font-size: 14px;
+  color: var(--content);
+  transition: border-color var(--t);
+}
+@media (hover: hover) {
+  .select-btn:hover {
+    border-color: var(--border-strong);
+  }
+}
+.select-btn:focus-visible {
+  outline-offset: -1px;
+  border-radius: var(--radius-lg);
+}
+.select-btn[aria-expanded="true"] {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+.select-btn .select-val {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.select-btn > .icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: var(--content-secondary);
+  transition: transform var(--t);
+}
+.select-btn[aria-expanded="true"] > .icon {
+  transform: rotate(180deg);
+}
+.cal {
+  padding: 12px;
+  width: 272px;
+}
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.cal-title {
+  font-weight: var(--weight-bold);
+  --leading: var(--leading-tight);
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.cal-wd {
+  text-align: center;
+  font-size: 12px;
+  line-height: 24px;
+  color: var(--content-faint);
+}
+.cal-day {
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  font-variant-numeric: tabular-nums;
+  color: var(--content);
+  transition: background var(--t);
+}
+@media (hover: hover) {
+  .cal-day:hover {
+    background: var(--_state-hover-neutral);
+  }
+}
+.cal-day:active {
+  background: var(--_state-pressed-neutral);
+}
+.cal-day.past:not(.out) {
+  color: var(--content-faint);
+}
+.cal-day.out {
+  color: var(--content-faint);
+  opacity: var(--opacity-disabled);
+}
+.cal-day.today {
+  font-weight: var(--weight-bold);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.cal-day[aria-pressed="true"],
+.cal-day[aria-pressed="true"]:hover {
+  background: var(--primary-surface);
+  color: var(--primary-content);
+  box-shadow: none;
+}
+.scrim,
+.dialog-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-overlay);
+  background: var(--scrim);
+}
+.scrim {
+  display: none;
+}
+.scrim.on {
+  display: block;
+}
+.dialog-scrim {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.dialog {
+  width: min(420px, 100%);
+  background: var(--surface-overlay);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-overlay);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: popin var(--duration-slow) var(--ease-out);
+}
+.dialog h2,
+.keys h2 {
+  font-size: 20px;
+  font-weight: var(--weight-bold);
+  --leading: var(--leading-tight);
+}
+.dialog p {
+  color: var(--content-secondary);
+}
+.dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  display: grid;
+  place-items: center;
+  color: transparent;
+}
+.swatch[aria-checked="true"] {
+  color: #fff;
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: 2px;
+}
+.swatch .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  stroke-width: 3;
+}
+.tip {
+  position: fixed;
+  z-index: var(--layer-tooltip);
+  pointer-events: none;
+  max-width: 280px;
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  background: var(--inverse-surface);
+  color: var(--inverse-content);
+  font-size: 12px;
+  box-shadow: var(--shadow-overlay);
+  opacity: 0;
+  transition: opacity var(--t);
+}
+.tip.on {
+  opacity: 1;
+}
+
+/* ---------- Sidebar (surface-sunken: a side panel) ---------- */
+aside {
+  background: var(--surface-sunken);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 16px 8px 8px;
+  gap: 2px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 16px;
+  font-weight: var(--weight-bold);
+  --leading: var(--leading-tight);
+}
+.brand .mark {
+  width: 24px;
+  height: 24px;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: var(--row);
+  padding: 0 8px;
+  border-radius: var(--radius-lg);
+  color: var(--content-secondary);
+  transition:
+    background var(--t),
+    color var(--t);
+}
+@media (hover: hover) {
+  .nav:hover {
+    background: var(--_state-hover-neutral);
+    color: var(--content);
+  }
+}
+.nav:active {
+  background: var(--_state-pressed-neutral);
+}
+.nav[aria-current="page"] {
+  background: var(--_state-pressed-neutral);
+  color: var(--content);
+  font-weight: var(--weight-medium);
+}
+.nav .n {
+  margin-left: auto;
+  color: var(--content-faint);
+  font-size: 12px;
+  font-weight: var(--weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+.nav kbd {
+  margin-left: auto;
+}
+.nav .pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border-selected);
+  margin-left: auto;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.nav .attn {
+  margin-left: auto;
+}
+.nav .pulse + .n,
+.nav .attn + .n {
+  margin-left: 8px;
+}
+.section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 8px 4px;
+  font-weight: var(--weight-medium);
+  --leading: var(--leading-tight);
+  color: var(--content-secondary);
+}
+.section button {
+  color: var(--content-secondary);
+  border-radius: var(--radius-lg);
+  width: var(--control-xs);
+  height: var(--control-xs);
+  display: grid;
+  place-items: center;
+}
+@media (hover: hover) {
+  .section button:hover {
+    color: var(--content);
+    background: var(--_state-hover-neutral);
+  }
+}
+.section button:active {
+  background: var(--_state-pressed-neutral);
+}
+.section button .icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+#views,
+.lists,
+.sidefoot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lists {
+  overflow: auto;
+  min-height: 0;
+}
+.sidefoot {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+/* ---------- Main ---------- */
+main {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.top {
+  padding: 32px 40px 0;
+  max-width: calc(var(--content-w) + 80px);
+  width: 100%;
+  margin: 0 auto;
+}
+.titlebar {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+/* A long list name is cut short before it pushes the buttons off; the line beside the title gives way first. */
+.titlebar h1 {
+  font-size: 24px;
+  font-weight: var(--weight-bold);
+  --leading: var(--leading-tight);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.titlebar .sub {
+  color: var(--content-secondary);
+  flex: 0 100 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.titlebar .right {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.titlebar .right .narrow {
+  display: none;
+}
+.menutoggle {
+  display: none;
+}
+/* Quick add: a field that understands dates, repeats and lists. */
+.quick {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--t);
+}
+@media (hover: hover) {
+  .quick:hover {
+    border-color: var(--border-strong);
+  }
+}
+.quick:focus-within {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+.quick-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+.quick-row > .icon {
+  color: var(--content-faint);
+}
+.quick input {
+  all: unset;
+  flex: 1;
+  min-width: 0;
+  height: var(--control-md);
+  color: var(--content);
+}
+.quick input::placeholder {
+  color: var(--content-faint);
+}
+.quick .hint {
+  font-size: 12px;
+  color: var(--content-faint);
+  white-space: nowrap;
+}
+/* The add button for touch screens, where there may be no Enter key in sight: the spec's small primary button
+   (28, radius lg) holding only a glyph (16, as in an icon button), 4 from the field's edge. */
+.quick-go {
+  display: none;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-right: -8px;
+  border-radius: var(--radius-lg);
+  background: var(--primary-surface);
+  color: var(--primary-content);
+}
+.quick-go:active {
+  background: var(--_state-pressed-primary);
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 12px 8px 36px;
+}
+.pills:empty {
+  display: none;
+}
+.pill {
+  padding: 0 2px 0 6px;
+}
+.pill button {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-xs);
+  color: var(--content-secondary);
+}
+@media (hover: hover) {
+  .pill button:hover {
+    color: var(--content);
+    background: var(--_state-pressed-neutral);
+  }
+}
+.scroller {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+.content {
+  max-width: calc(var(--content-w) + 80px);
+  margin: 0 auto;
+  padding: 8px 40px 64px;
+}
+/* The suggestion: a neutral banner (subtle pair, no border, no shadow). */
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 4px;
+  padding: 12px 12px 12px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--neutral-subtle-surface);
+  color: var(--neutral-subtle-content);
+}
+.hero-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--primary-surface);
+  color: var(--primary-content);
+  flex: none;
+}
+.hero-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.hero-text b {
+  font-weight: var(--weight-bold);
+  --leading: var(--leading-tight);
+}
+.hero-text span {
+  color: var(--content-secondary);
+  font-size: 12px;
+  margin-top: 2px;
+}
+@media (hover: hover) {
+  .hero .iconbtn:hover {
+    background: color-mix(in oklab, var(--neutral-12) 6%, transparent);
+  }
+}
+.group {
+  margin-top: 24px;
+}
+.group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 8px 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-weight: var(--weight-medium);
+  --leading: var(--leading-tight);
+}
+.group-head .n {
+  color: var(--content-faint);
+  font-weight: var(--weight-regular);
+}
+.group-head.danger {
+  color: var(--danger-surface);
+}
+.group-head.warn {
+  color: var(--warning-surface);
+}
+.group.drop-into .group-head {
+  border-bottom-color: var(--border-selected);
+  box-shadow: 0 1px 0 var(--border-selected);
+}
+.footnote {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 8px 0;
+}
+.empty {
+  text-align: center;
+  padding: 64px 20px;
+  color: var(--content-secondary);
+}
+.empty .art {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-lg);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 16px;
+  background: var(--surface-sunken);
+  color: var(--content-secondary);
+}
+.empty .art .icon {
+  width: var(--icon-xl);
+  height: var(--icon-xl);
+}
+.empty h2 {
+  font-size: 14px;
+  font-weight: var(--weight-bold);
+  --leading: var(--leading-tight);
+  margin: 0 0 4px;
+  color: var(--content);
+}
+.empty .actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.how {
+  display: grid;
+  /* As many cards across as fit: three in a wide window, one above the other in a narrow one. */
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  gap: 12px;
+  margin: 32px auto 0;
+  max-width: var(--width-message-column);
+  text-align: left;
+}
+.how div {
+  padding: 16px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-raised);
+}
+.how b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--content);
+  font-weight: var(--weight-bold);
+}
+.how .step {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 18px;
+  border-radius: var(--radius-sm);
+  background: var(--neutral-subtle-surface);
+  color: var(--neutral-subtle-content);
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+/* ---------- Import beside the add field, the starter page, a task's source ---------- */
+/* The two ways to get a task in sit on one line at every width: type one, or have your agent import them.
+   The button is as tall as the field beside it and stays on the field's first line when tokens wrap under it. */
+.addrow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.addrow .quick {
+  flex: 1;
+  min-width: 0;
+}
+/* In a window too narrow for the whole hint, it ends in an ellipsis instead of being cut mid-letter. */
+.addrow .quick input {
+  text-overflow: ellipsis;
+}
+.addrow > button {
+  flex: none;
+  height: calc(var(--control-md) + 2px);
+}
+/* Make it yours: the sidebar's one filled button, under Search, with a little air above it. */
+.sidefoot > button:not(.bare) {
+  margin-top: 8px;
+}
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.empty .sources {
+  justify-content: center;
+  margin-top: 16px;
+}
+.how button {
+  display: flex;
+  margin-top: 12px;
+}
+.fromlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--control-md);
+  color: var(--content);
+  text-decoration: none;
+}
+.fromlink .icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  color: var(--content-secondary);
+}
+.fromlink .open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  color: var(--content-secondary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ---------- Task row ---------- */
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0 12px;
+  min-height: 44px;
+  padding: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: default;
+  transition: background var(--t);
+}
+@media (hover: hover) {
+  .row:hover {
+    background: var(--_state-hover-neutral);
+  }
+}
+.row[aria-selected="true"] {
+  background: var(--_state-pressed-neutral);
+}
+.row.leaving {
+  animation: leave var(--duration-gesture) var(--ease-out) forwards;
+  overflow: hidden;
+}
+@keyframes leave {
+  0% {
+    opacity: 1;
+    max-height: 80px;
+  }
+  60% {
+    opacity: 0;
+    max-height: 80px;
+  }
+  100% {
+    opacity: 0;
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-bottom-width: 0;
+  }
+}
+/* A long list stays quick: rows off screen are not laid out or painted until they scroll into view. */
+.row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 45px;
+}
+/* Dragging a task: the row being moved fades, and a line shows where it will land. */
+.row.dragging {
+  opacity: var(--opacity-disabled);
+}
+.row.drop-before {
+  box-shadow: inset 0 2px 0 var(--border-selected);
+}
+.row.drop-after {
+  box-shadow: inset 0 -2px 0 var(--border-selected);
+}
+/* The circle sits level with the task name (its 20px line); the action on the right stays centred on the row. */
+.row > .check {
+  margin-top: 1px;
+}
+.row-main {
+  min-width: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.row-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row.done .row-title {
+  color: var(--content-faint);
+  text-decoration: line-through;
+}
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--content-secondary);
+  min-width: 0;
+}
+.meta:empty {
+  display: none;
+}
+.meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.meta .icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+.meta .today {
+  color: var(--content);
+  font-weight: var(--weight-medium);
+}
+.meta .late {
+  color: var(--danger-surface);
+}
+.meta .dot {
+  width: 6px;
+  height: 6px;
+  margin: 0;
+}
+.meta > .agentline {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex-shrink: 1;
+}
+/* The agent's status under the task's name: only where there is no room for it beside the name (phones). */
+.meta > .status.under {
+  display: none;
+}
+.row-side {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  align-self: center;
+}
+/* Do it for me: one click hands the task over. Hidden until the row is hovered or selected, except on tasks the
+   agent can likely finish alone, which keep the words, quietly. Hovering draws the button around them: the
+   quiet state has the button's own size, so nothing moves. */
+.doit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--control-sm);
+  padding: 0 12px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  color: var(--content);
+  font-family: var(--font-control);
+  font-size: 13px;
+  font-weight: var(--weight-medium);
+  --leading: var(--leading-tight);
+  opacity: 0;
+  transition:
+    opacity var(--t),
+    background var(--t);
+}
+.doit .icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+@media (hover: hover) {
+  .doit:hover {
+    background: var(--_state-hover-neutral);
+  }
+}
+.doit:active {
+  background: var(--_state-pressed-neutral);
+  translate: 0 1px;
+}
+.doit:focus-visible {
+  outline-offset: -1px;
+}
+.row[aria-selected="true"] .doit,
+.doit:focus-visible {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .row:hover .doit {
+    opacity: 1;
+  }
+}
+.doit.ready {
+  opacity: 1;
+}
+.row:not(:hover):not([aria-selected="true"]) .doit.ready:not(:focus-visible) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--content-secondary);
+}
+
+/* ---------- Detail drawer ---------- */
+.drawer {
+  display: none;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--surface-page);
+  border-left: 1px solid var(--border-default);
+}
+.detail-open .drawer {
+  display: flex;
+  animation: slidein var(--duration-slow) var(--ease-emphasized);
+}
+@keyframes slidein {
+  from {
+    transform: translateX(8px);
+    opacity: 0;
+  }
+}
+.d-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--control-md);
+  padding: 0 3px 0 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--content-secondary);
+  font-size: 12px;
+}
+.d-head .sp {
+  flex: 1;
+}
+/* The way back to the list, for phones, where the task fills the screen: a ghost button. */
+button.d-back {
+  display: none;
+  min-width: 0;
+  max-width: 60%;
+}
+.d-back span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.d-body {
+  flex: 1;
+  overflow: auto;
+  padding: 20px 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.d-title {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.d-title .check {
+  margin-top: 3px;
+}
+.d-title textarea {
+  all: unset;
+  flex: 1;
+  min-width: 0;
+  font-size: 20px;
+  font-weight: var(--weight-bold);
+  --leading: var(--leading-tight);
+  resize: none;
+  field-sizing: content;
+  min-height: 1.2em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: var(--radius-xs);
+}
+@media (hover: hover) {
+  .d-title textarea:hover {
+    background: var(--_state-hover-neutral);
+  }
+}
+/* While its name is being edited it is a plain field (raised, a thin edge) with the caret in it. The 2px ring
+   around 20px bold text shouted. */
+.d-title textarea:focus-visible {
+  outline: 1px solid var(--border-strong);
+  outline-offset: 4px;
+  background: var(--surface-raised);
+}
+.props {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: center;
+}
+.props > label,
+.notes label {
+  font-weight: var(--weight-medium);
+  --leading: var(--leading-tight);
+  color: var(--content-secondary);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+/* Small secondary buttons. The chosen one holds the neutral pressed fill, as the chosen page in the sidebar and
+   the chosen task do. Not the spec's fill-selected: a tint of this primary is pink, which reads as an error. */
+.chipbtn {
+  height: var(--control-sm);
+  padding: 0 12px;
+  border-radius: var(--radius-lg);
+  font-family: var(--font-control);
+  font-size: 13px;
+  font-weight: var(--weight-medium);
+  --leading: var(--leading-tight);
+  color: var(--content);
+  border: 1px solid var(--border-default);
+  background: var(--surface-raised);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background var(--t);
+}
+@media (hover: hover) {
+  .chipbtn:hover {
+    background: var(--_state-hover-neutral);
+  }
+}
+.chipbtn:active {
+  background: var(--_state-pressed-neutral);
+  translate: 0 1px;
+}
+.chipbtn:focus-visible {
+  outline-offset: -1px;
+}
+.chipbtn .icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+.chipbtn[aria-pressed="true"] {
+  background: var(--_state-pressed-neutral);
+  border-color: transparent;
+}
+.notes textarea {
+  width: 100%;
+  min-height: 96px;
+  max-height: 360px;
+}
+.notes label {
+  display: block;
+  margin-bottom: 8px;
+}
+/* The do-it-for-me card: a card (radius xl, raised), the most prominent thing in the drawer. */
+.agentbox {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-default);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-raised);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.agentbox h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: var(--weight-bold);
+  --leading: var(--leading-tight);
+}
+.agentbox h3 .status {
+  margin-left: auto;
+}
+.agentbox p {
+  font-size: 12px;
+  color: var(--content-secondary);
+}
+.agentbox textarea {
+  width: 100%;
+  min-height: 64px;
+  max-height: 200px;
+}
+.agentbox .actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.agentbox [data-variant="primary"] kbd {
+  background: transparent;
+  border-color: color-mix(in oklab, var(--primary-content) 35%, transparent);
+  color: inherit;
+}
+.timeline {
+  display: flex;
+  flex-direction: column;
+}
+.timeline li {
+  position: relative;
+  padding: 0 0 12px 22px;
+  overflow-wrap: anywhere;
+}
+.timeline li::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+.timeline li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 8.5px;
+  top: 18px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--border-default);
+}
+.timeline li.working::before,
+.timeline li.queued::before {
+  background: var(--border-selected);
+}
+.timeline li.needs_you::before {
+  background: var(--warning-surface);
+}
+.timeline li.done::before {
+  background: var(--success-surface);
+}
+.timeline li.failed::before {
+  background: var(--danger-surface);
+}
+.timeline .when {
+  color: var(--content-faint);
+  font-size: 12px;
+}
+.d-foot {
+  padding: 8px 24px;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--content-secondary);
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* ---------- Palette, shortcuts, toast, error banner ---------- */
+.palette {
+  position: fixed;
+  top: 14vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(600px, calc(100vw - 32px));
+  background: var(--surface-overlay);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-overlay);
+  z-index: var(--layer-popover);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: 64vh;
+}
+.palette.on {
+  display: flex;
+  animation: rise var(--duration-slow) var(--ease-out);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+}
+.pal-head {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.palette input {
+  all: unset;
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+}
+button.pal-cancel {
+  display: none;
+  margin-right: 4px;
+}
+.palette input::placeholder {
+  color: var(--content-faint);
+}
+.pal-list {
+  overflow: auto;
+  padding: 4px 0;
+}
+.pal-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--row);
+  margin: 0 4px;
+  padding: 0 8px;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+.pal-item .icon {
+  color: var(--content-secondary);
+}
+.pal-item > span {
+  white-space: nowrap;
+}
+.pal-item > span:not(.r) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pal-item[aria-selected="true"] {
+  background: var(--_state-hover-neutral);
+}
+.pal-item:active {
+  background: var(--_state-pressed-neutral);
+}
+.pal-item .r {
+  margin-left: auto;
+  padding-left: 8px;
+  font-size: 12px;
+  color: var(--content-faint);
+}
+.pal-item.done span:first-of-type {
+  text-decoration: line-through;
+  color: var(--content-faint);
+}
+.pal-empty {
+  padding: 20px;
+  text-align: center;
+  color: var(--content-secondary);
+}
+.keys {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(420px, calc(100vw - 32px));
+  background: var(--surface-overlay);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-overlay);
+  z-index: var(--layer-popover);
+  padding: 20px;
+  display: none;
+}
+.keys.on {
+  display: block;
+}
+.keys h2 {
+  margin: 0 0 12px;
+}
+.keys dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 16px;
+  margin: 0;
+}
+.keys dd {
+  margin: 0;
+  text-align: right;
+}
+/* Toast: floats, inverse, radius lg, sides 12 or more. Hidden from the keyboard while it is not showing. */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 16px);
+  opacity: 0;
+  visibility: hidden;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 6px 16px;
+  min-height: 40px;
+  border-radius: var(--radius-lg);
+  background: var(--inverse-surface);
+  color: var(--inverse-content);
+  box-shadow: var(--shadow-overlay);
+  z-index: var(--layer-overlay);
+  transition:
+    opacity var(--duration-slow),
+    transform var(--duration-slow) var(--ease-out),
+    visibility 0s var(--duration-slow);
+  max-width: calc(100vw - 32px);
+}
+.toast.on {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition-delay: 0s;
+}
+.toast span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: 10px;
+}
+.toast button {
+  color: var(--inverse-content);
+  height: var(--control-sm);
+  padding: 0 12px;
+  border-radius: var(--radius-lg);
+  font-family: var(--font-control);
+  font-size: 13px;
+  font-weight: var(--weight-medium);
+  --leading: var(--leading-tight);
+  display: inline-flex;
+  align-items: center;
+  transition: background var(--t);
+}
+@media (hover: hover) {
+  .toast button:hover {
+    background: var(--_state-hover-inverse);
+  }
+}
+.toast button:active {
+  background: var(--_state-pressed-inverse);
+}
+/* Errors: a danger banner (subtle pair, no border). */
+.note {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--danger-subtle-surface);
+  color: var(--danger-subtle-content);
+  padding: 8px 12px;
+  border-radius: var(--radius-lg);
+  z-index: var(--layer-tooltip);
+  display: none;
+  max-width: calc(100vw - 32px);
+}
+.note.on {
+  display: block;
+}
+
+/* ---------- Narrow windows ---------- */
+/* A window sharing the screen with a chat: once a task is open, the sidebar tucks away so the list keeps its room. */
+@media (max-width: 1100px) {
+  body.detail-open {
+    grid-template-columns: minmax(0, 1fr) min(var(--drawer-w), 52%);
+  }
+  body.detail-open aside {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 260px;
+    z-index: calc(var(--layer-floating) + 1);
+    transform: translateX(-100%);
+    visibility: hidden;
+  }
+  body.detail-open.nav-open aside {
+    transform: none;
+    visibility: visible;
+    box-shadow: var(--shadow-overlay);
+  }
+  body.detail-open .menutoggle {
+    display: grid;
+    margin-left: -6px;
+    align-self: center;
+  }
+  body.detail-open .top {
+    padding: 24px 20px 0;
+  }
+  body.detail-open .content {
+    padding: 8px 20px 64px;
+  }
+  body.detail-open .titlebar {
+    align-items: center;
+  }
+}
+
+/* ---------- Phones ---------- */
+/* One column. The sidebar slides in over the list, a task opens as a page of its own, and under a finger menus
+   and the calendar come up from the bottom edge as sheets, within reach of a thumb. A narrow window on a
+   computer gets the same column. The second half of the query is a phone on its side; kit.js's PHONE is this
+   query on a touch screen. */
+@media (max-width: 760px), (max-height: 500px) and (max-width: 1000px) {
+  body,
+  body.detail-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  aside,
+  body.detail-open aside {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(300px, 84vw);
+    z-index: calc(var(--layer-floating) + 2);
+    overflow-y: auto;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform var(--duration-slow) var(--ease-emphasized),
+      visibility 0s var(--duration-slow);
+  }
+  body.nav-open aside,
+  body.detail-open.nav-open aside {
+    transform: none;
+    visibility: visible;
+    transition-delay: 0s;
+    box-shadow: var(--shadow-overlay);
+  }
+  /* The whole sidebar scrolls when a short screen cannot hold it. */
+  .lists {
+    overflow: visible;
+    flex: none;
+  }
+  .sidefoot {
+    padding-top: 16px;
+  }
+  /* The page behind the open sidebar dims, and a tap on it closes the sidebar. */
+  body.nav-open main::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--layer-floating) + 1);
+    background: var(--scrim);
+  }
+  .menutoggle,
+  body.detail-open .menutoggle {
+    display: grid;
+    margin-left: -8px;
+    align-self: center;
+  }
+  .top,
+  body.detail-open .top {
+    padding: 12px 16px 0;
+  }
+  .content,
+  body.detail-open .content {
+    padding: 4px 16px calc(64px + env(safe-area-inset-bottom));
+  }
+  /* The title takes the line; what sits beside it on a wide screen (the date, a view's one-liner) goes under it. */
+  .titlebar {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 8px;
+    margin-bottom: 12px;
+  }
+  .titlebar h1 {
+    flex: 1 1 0;
+  }
+  .titlebar .sub {
+    order: 1;
+    flex: 0 0 100%;
+    margin-top: -4px;
+    padding-left: var(--control-sm);
+  }
+  .titlebar .sub:empty {
+    display: none;
+  }
+  .titlebar .right .wide {
+    display: none;
+  }
+  .titlebar .right .narrow {
+    display: grid;
+  }
+  .quick .hint,
+  .hero-text span,
+  .hero-icon,
+  .nav kbd {
+    display: none;
+  }
+  .how {
+    grid-template-columns: 1fr;
+  }
+  .empty {
+    padding: 48px 12px;
+  }
+  .footnote {
+    flex-wrap: wrap;
+  }
+
+  /* A task row: two lines for its name, and the agent's status and latest word under it. */
+  .row-title {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .row-side .status {
+    display: none;
+  }
+  .meta {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .meta > .status.under {
+    display: inline-flex;
+  }
+  .meta > .agentline {
+    flex-basis: 100%;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  /* A task, as a page: back to the list on the left, delete on the right. */
+  .detail-open .drawer {
+    position: fixed;
+    inset: 0;
+    z-index: var(--layer-floating);
+    border-left: 0;
+  }
+  .d-head {
+    padding: 0 4px;
+  }
+  button.d-back {
+    display: inline-flex;
+  }
+  .d-close,
+  .d-label:not(.done) {
+    display: none;
+  }
+  .d-body {
+    padding: 16px 16px 32px;
+    gap: 20px;
+  }
+  .d-body > * {
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+  .d-foot {
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+  }
+  .props {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .props > label:not(:first-child) {
+    margin-top: 8px;
+  }
+
+  /* Menus and the calendar: a sheet from the bottom edge (the spec's phone sheet: radius xl), over a dimmed page. */
+  .pop-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--layer-popover);
+    background: var(--scrim);
+    animation: fadein var(--duration-slow) var(--ease-out);
+  }
+  .pop.sheet {
+    inset: auto 0 0 0;
+    width: 100%;
+    max-width: 520px;
+    max-height: 85%;
+    margin: 0 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-width: 1px 0 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    animation: sheetup var(--duration-gesture) var(--ease-emphasized);
+  }
+  /* Its heading is the menu's own heading (the spec's label, ruled off by a line that stops at the text's
+     edges), with the way out beside it. The menu's rows keep the spec's insets. */
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 4px 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    font-weight: var(--weight-medium);
+    --leading: var(--leading-tight);
+    color: var(--content-secondary);
+  }
+  .sheet-head .iconbtn {
+    margin-right: -8px;
+  }
+  .pop.sheet .menu {
+    max-height: none;
+    overflow: visible;
+  }
+  .pop.sheet .menu > .menu-heading {
+    display: none;
+  }
+  .pop.sheet .menu-item {
+    height: auto;
+    min-height: var(--row);
+    white-space: normal;
+  }
+  .pop.sheet .cal {
+    width: 100%;
+    padding: 4px 12px 8px;
+  }
+
+  /* Search: a panel from the top edge, clear of the on-screen keyboard, with its own way out. */
+  .palette {
+    top: 0;
+    left: 0;
+    transform: none;
+    width: 100%;
+    max-height: min(80%, 560px);
+    border-width: 0 0 1px;
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  }
+  .palette.on {
+    animation: fadein var(--duration-slow) var(--ease-out);
+  }
+  button.pal-cancel {
+    display: inline-flex;
+  }
+  /* A question with a field sits high on the screen, clear of the on-screen keyboard. */
+  .dialog-scrim {
+    place-items: start center;
+    padding-top: 48px;
+  }
+  .toast {
+    left: 16px;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    max-width: 520px;
+    margin: 0 auto;
+    transform: translateY(16px);
+  }
+  .toast.on {
+    transform: none;
+  }
+  .toast span {
+    flex: 1;
+  }
+}
+@keyframes sheetup {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes fadein {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Touch screens ---------- */
+/* The spec's touch mode and nothing else: every target is 44px (its `touch` size), which the three sizes below
+   carry through the app. Text, icons, badges and spacing stay as the spec sets them everywhere. A control that
+   has to stay small to fit its place (the task circle, a pill's x, a colour) keeps its size and gets a ring
+   that cannot be seen to take the tap. Keyboard hints go. kit.js reads the same query as TOUCH. */
+@media (pointer: coarse) {
+  :root {
+    --control-md: var(--touch);
+    --control-sm: var(--touch);
+    --row: var(--touch);
+  }
+  kbd,
+  .quick .hint,
+  .d-foot .keyhint {
+    display: none;
+  }
+  .section button {
+    width: var(--touch);
+    height: var(--touch);
+    margin: -12px -8px;
+  }
+  .check,
+  .pill button,
+  .swatch,
+  .quick-go {
+    position: relative;
+  }
+  .check::after,
+  .pill button::after,
+  .swatch::after,
+  .quick-go::after {
+    content: "";
+    position: absolute;
+  }
+  .check::after {
+    inset: -13px;
+  }
+  .pill button::after {
+    inset: -15px -4px -15px -14px;
+  }
+  .swatches {
+    gap: 20px;
+  }
+  .swatch::after {
+    inset: -10px;
+  }
+  .quick-go::after {
+    inset: -8px;
+  }
+  .quick.has-text .quick-go {
+    display: grid;
+  }
+  .row {
+    /* Pressing and holding a task lifts it to be moved, so it must not select its text or call up a menu. */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* Do it for me: on the tasks the agent can likely finish alone, the same quiet words as on a computer.
+     A tap opens the task at its Start button; every other task has the same card one tap
+     away, on its page. */
+  .doit {
+    display: none;
+  }
+  .row .doit.ready,
+  .row:not(:hover):not([aria-selected="true"]) .doit.ready:not(:focus-visible) {
+    display: inline-flex;
+    margin: -8px -8px -8px 0;
+    padding: 0 8px;
+    border-color: transparent;
+    background: transparent;
+    color: var(--content-secondary);
+    opacity: 1;
+  }
+  /* The banner is the spec's banner (sides 16 and 12, gap 12). Above and below it takes 16, so the 44px button
+     has the same share of room the 34px one has on a computer. The close mark's target reaches into the
+     padding, which leaves the mark itself 16 from the button and 16 from the edge. */
+  .hero {
+    padding-block: 16px;
+  }
+  .hero .iconbtn {
+    margin: 0 -10px;
+  }
+  .cal {
+    width: min(340px, calc(100vw - 16px));
+  }
+  .cal-day {
+    height: var(--touch);
+  }
+  /* A toast that holds a button: 4 around the control, as the spec draws its compact toast. */
+  .toast {
+    padding: 4px 4px 4px 16px;
+  }
+  /* The task under the finger while it is being moved: a row (radius md) lifted off the page. */
+  .dragghost {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--layer-tooltip);
+    max-width: min(280px, 70vw);
+    padding: 8px 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--surface-overlay);
+    box-shadow: var(--shadow-overlay);
+    pointer-events: none;
+  }
+}
+/* A phone has no keyboard cursor to show; the selected row's tint would only be a leftover from the last tap. */
+@media (pointer: coarse) and (max-width: 760px), (pointer: coarse) and (max-height: 500px) and (max-width: 1000px) {
+  .row[aria-selected="true"] {
+    background: none;
+  }
+}

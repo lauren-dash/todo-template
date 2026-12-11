@@ -1,0 +1,18 @@
+name = "todo"
+display_name = "To-do"
+# What the app is for, in the person's terms: what an agent reads to decide whether this app
+# does what it needs. The app's API document (served at api_schema_path) carries it too.
+description = "A to-do list: add, schedule, repeat and reorder tasks in lists, import tasks with a link back to their source, and hand any task to your agent with Do it for me, which reports progress on the task."
+api_schema_path = "/api/schema"
+icon = "icon.svg"
+priority = "user"
+program = "todo"
+# Kept running while its window is closed: an agent doing a handed-off task reports its progress to this
+# app, and any chat can add a task to it, with no window open. A stopped app would drop those reports.
+stop_when_no_windows = false
+
+# How update-app boots a throwaway preview of this app: on a free port, over a
+# scratch copy of its data (see .agents/skills/update-app/python/update_app_skill/preview_app.py).
+[preview]
+env = {TODO_PORT = "{port:main}", TODO_HOST = "{host}", TODO_DATA_DIR = "{copy:data}"}
+copies = {data = "data/.apps/todo"}
